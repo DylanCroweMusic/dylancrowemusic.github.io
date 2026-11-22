@@ -3,84 +3,126 @@
 <title>Cymatics Plate — Dylan Crowe Music</title>
 <style>
 body{margin:0;background:#1A1A3E;color:#eee;font-family:system-ui;display:flex;flex-direction:column;align-items:center}
-h1{color:#00B4D8;font-weight:300;margin:12px 0 4px}
-canvas{background:#0b0b1f;border:2px solid #D946EF;border-radius:8px;max-width:95vw}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px;max-width:900px}
-button,select,input{background:#2a2a5e;color:#fff;border:1px solid #00B4D8;border-radius:6px;padding:8px 12px;font-size:14px}
-button.on{background:#D97706}
-#info{color:#D946EF;font-size:18px;margin:4px}
-label{display:flex;align-items:center;gap:6px}
+h1{color:#00B4D8;font-weight:300;margin:10px 0 2px}
+#info{color:#D946EF;font-size:15px;margin:4px;text-align:center;min-height:40px}
+canvas{background:#15151c;border:2px solid #D946EF;border-radius:8px;width:min(95vw,640px);height:auto;touch-action:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px;max-width:900px}
+button,select,input,.btn{background:#2a2a5e;color:#fff;border:1px solid #00B4D8;border-radius:6px;padding:7px 10px;font-size:14px}
+button.on{background:#D97706}label{display:flex;align-items:center;gap:5px;font-size:14px}
+small{color:#9aa;max-width:640px;text-align:center;margin:6px}
 </style></head><body>
 <h1>Cymatics Plate</h1>
-<div id="info">— Hz · mode (–,–)</div>
-<canvas id="c" width="700" height="700"></canvas>
+<div id="info">loading plate modes…</div>
+<canvas id="c" width="640" height="640"></canvas>
 <div class="ctl">
- <label>Plate <select id="shape"><option value="sq">Square (Chladni)</option><option value="circ">Circular (Bessel)</option></select></label>
- <label>Tone <input id="freq" type="range" min="50" max="2000" value="440" style="width:220px"><span id="fv">440</span>Hz</label>
- <button id="tone">▶ Tone</button>
- <button id="mic">🎤 Mic / Guitar</button>
- <label class="btn">📁 Audio file <input id="file" type="file" accept="audio/*" style="display:none"></label>
- <button id="reset">Scatter sand</button>
- <label>Grains <input id="n" type="range" min="2000" max="40000" value="15000"></label>
+ <button id="prev">◀ resonance</button>
+ <label><input id="freq" type="range" min="0" max="1000" value="500" style="width:200px"><span id="fv"></span></label>
+ <button id="next">resonance ▶</button>
+ <button id="tone">▶ Tone</button><button id="mic">🎤 Mic / Guitar</button>
+ <label class="btn">📁 File<input id="file" type="file" accept="audio/*" style="display:none"></label>
 </div>
+<div class="ctl">
+ <label>Plate <select id="shape"><option value="square">Square</option><option value="disk">Circle</option></select></label>
+ <label>Metal <select id="mat"><option value="steel">Steel</option><option value="alu">Aluminium</option><option value="brass">Brass</option><option value="glass">Glass</option></select></label>
+ <label>Size <input id="size" type="number" value="24" min="10" max="60" style="width:50px">cm</label>
+ <label>Thick <input id="thick" type="number" value="1" min="0.3" max="5" step="0.1" style="width:50px">mm</label>
+ <label>Drive <select id="drv"><option value="c">Centre bolt</option><option value="o">Off-centre</option></select></label>
+ <label><input id="auto" type="checkbox" checked>Auto amp</label><label>Force <input id="force" type="range" min="0" max="1000" value="400"></label>
+ <label>Speed <select id="spd"><option>1</option><option selected>3</option><option>10</option></select>×</label>
+ <button id="reset">Scatter sand</button>
+</div>
+<small>Real physics: the plate's vibration modes are solved from Kirchhoff plate theory (free edges, Rayleigh–Ritz, checked against published values). Your sound drives every mode in real time; sand only hops where the plate's acceleration beats gravity, and settles where it doesn't. Nothing is pre-drawn.</small>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-let N=15000,px,py;const PI=Math.PI;
-function scatter(){px=new Float32Array(N);py=new Float32Array(N);for(let i=0;i<N;i++){px[i]=Math.random();py[i]=Math.random();}}
-scatter();
-let shape='sq',n=3,m=5,curF=0,targetMode=[3,5];
-// map frequency -> plate mode. Higher freq = higher mode (f ~ n^2+m^2 for plates)
-const sqModes=[];for(let a=1;a<=16;a++)for(let b=a+1;b<=17;b++)sqModes.push([a,b,a*a+b*b]);
-sqModes.sort((x,y)=>x[2]-y[2]);
-function modeFor(f){ // plate tuned so ~80Hz -> lowest mode
- const k=f/80*sqModes[0][2]; let best=sqModes[0],bd=1e9;
- for(const s of sqModes){const d=Math.abs(s[2]-k);if(d<bd){bd=d;best=s}} return [best[0],best[1]];}
-// Bessel J0..Jk via series
-function J(o,x){let s=0,t=Math.pow(x/2,o)/fact(o);for(let k=0;k<30;k++){s+=t;t*=-(x*x/4)/((k+1)*(k+1+o));}return s;}
-function fact(k){let r=1;for(let i=2;i<=k;i++)r*=i;return r}
-const besselZ=[];// approximate zeros of J_o: (k+o/2-1/4)π
-function field(x,y){
- if(shape==='sq'){const X=x*PI,Y=y*PI;return Math.cos(n*X)*Math.cos(m*Y)-Math.cos(m*X)*Math.cos(n*Y);}
- const dx=x*2-1,dy=y*2-1,r=Math.hypot(dx,dy);if(r>1)return 99;
- const o=n%6,z=(m%8+1+o/2-0.25)*PI;return J(o,z*r)*Math.cos(o*Math.atan2(dy,dx));}
-let energy=0;
-function step(){
- const e=Math.min(energy,1)*0.04;
- for(let i=0;i<N;i++){let x=px[i],y=py[i];const a=Math.abs(field(x,y));
-  if(a>=99){const dx=x-.5,dy=y-.5,r=Math.hypot(dx,dy);px[i]=.5+dx/r*.49;py[i]=.5+dy/r*.49;continue;}
-  // grains bounce harder where plate vibrates (antinodes), rest on nodal lines
-  const j=e*Math.min(a,1.5);x+=(Math.random()-.5)*j;y+=(Math.random()-.5)*j;
-  if(x<0)x=-x;if(x>1)x=2-x;if(y<0)y=-y;if(y>1)y=2-y;px[i]=x;py[i]=y;}
-}
-function draw(){ctx.fillStyle='rgba(11,11,31,0.55)';ctx.fillRect(0,0,W,H);
- if(shape==='circ'){ctx.strokeStyle='#D946EF55';ctx.beginPath();ctx.arc(W/2,H/2,W/2-2,0,7);ctx.stroke();}
- ctx.fillStyle='#f3d9a4';for(let i=0;i<N;i++)ctx.fillRect(px[i]*W,py[i]*H,1.4,1.4);}
-// audio
-let ac,an,buf,osc,gain,micSrc,fileEl;
-function initAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.6;buf=new Float32Array(an.frequencyBinCount);}
-function detect(){if(!an)return;an.getFloatFrequencyData(buf);let mx=-1e9,bi=0;const lo=Math.floor(40/(ac.sampleRate/an.fftSize));
- for(let i=lo;i<buf.length/2;i++)if(buf[i]>mx){mx=buf[i];bi=i}
- energy=Math.max(0,(mx+90)/50);if(energy>.15){curF=bi*ac.sampleRate/an.fftSize;setMode(curF)}}
-function setMode(f){if(shape==='sq'){[n,m]=modeFor(f)}else{const k=Math.max(0,Math.round(Math.log2(f/60)*4));n=k%6;m=Math.floor(k/3)%8;}
- document.getElementById('info').textContent=Math.round(f)+' Hz · mode ('+n+','+m+')';}
-const fr=document.getElementById('freq');
-fr.oninput=()=>{document.getElementById('fv').textContent=fr.value;if(osc)osc.frequency.value=+fr.value;};
-document.getElementById('tone').onclick=e=>{initAudio();ac.resume();
- if(osc){osc.stop();osc=null;e.target.classList.remove('on');return}
- osc=ac.createOscillator();gain=ac.createGain();gain.gain.value=.15;osc.frequency.value=+fr.value;
- osc.connect(gain);gain.connect(an);gain.connect(ac.destination);osc.start();e.target.classList.add('on');};
-document.getElementById('mic').onclick=async e=>{initAudio();ac.resume();
- if(micSrc){micSrc.disconnect();micSrc=null;e.target.classList.remove('on');return}
- const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
- micSrc=ac.createMediaStreamSource(s);micSrc.connect(an);e.target.classList.add('on');};
-document.getElementById('file').onchange=e=>{initAudio();ac.resume();const f=e.target.files[0];if(!f)return;
- if(fileEl)fileEl.pause();fileEl=new Audio(URL.createObjectURL(f));fileEl.loop=true;
- const src=ac.createMediaElementSource(fileEl);src.connect(an);src.connect(ac.destination);fileEl.play();};
-document.getElementById('reset').onclick=scatter;
-document.getElementById('shape').onchange=e=>{shape=e.target.value;scatter()};
-document.getElementById('n').onchange=e=>{N=+e.target.value;scatter()};
-// demo mode: no audio yet -> slider drives plate silently
-function loop(){if(osc||micSrc||(fileEl&&!fileEl.paused))detect();else{energy=1;setMode(+fr.value)}
- for(let k=0;k<5;k++)step();draw();requestAnimationFrame(loop)}
-loop();
+const MAT={steel:[200e9,7850,.3],alu:[69e9,2700,.33],brass:[100e9,8500,.34],glass:[70e9,2500,.22]};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,G=9.81,$=id=>document.getElementById(id);
+let meta,modes={},shape='square',lam,PHI,GR,K=0,omega,mk,phiD,N=14000,px,py;
+let ac,node,an,abuf,osc,og,micSrc,fileEl,snaps=[];
+const logF=v=>30*Math.pow(5000/30,v/1000), invF=f=>1000*Math.log(f/30)/Math.log(5000/30);
+async function load(s){ if(!meta) meta=await (await fetch('modes.json')).json();
+ if(!modes[s]){const b=new Int8Array(await (await fetch('modes_'+s+'.bin')).arrayBuffer());modes[s]=b;}
+ shape=s;GR=meta.grid;lam=meta[s].lambda;K=lam.length;PHI=modes[s];setup();scatter();}
+function inside(x,y){return shape==='square'||((x-.5)**2+(y-.5)**2<.25)}
+function scatter(){px=new Float32Array(N);py=new Float32Array(N);for(let i=0;i<N;i++){do{px[i]=Math.random();py[i]=Math.random()}while(!inside(px[i],py[i]))}}
+function phiAt(k,x,y){const gx=Math.min(GR-1,Math.round(x*(GR-1))),gy=Math.min(GR-1,Math.round(y*(GR-1)));return PHI[k*GR*GR+gy*GR+gx]/127}
+let Lm,area,rhoh;
+function setup(){ // physical plate -> modal frequencies, modal masses, drive coupling
+ const [E,rho,nu]=MAT[$('mat').value],h=$('thick').value/1000,S=$('size').value/100;
+ const D=E*h**3/(12*(1-nu*nu));rhoh=rho*h;const kap=Math.sqrt(D/rhoh);
+ Lm=shape==='square'?S:S/2; area=shape==='square'?S*S:Math.PI*Lm*Lm;
+ omega=new Float32Array(K);mk=new Float32Array(K);phiD=new Float32Array(K);
+ const [dx,dy]=$('drv').value==='c'?[.5,.5]:[.69,.62];
+ for(let k=0;k<K;k++){omega[k]=lam[k]*kap/(Lm*Lm);let s=0,c=0;const o=k*GR*GR;
+  for(let j=0;j<GR*GR;j++){const gx=j%GR,gy=(j/GR)|0;if(!inside(gx/(GR-1),gy/(GR-1)))continue;const v=PHI[o+j]/127;s+=v*v;c++}
+  mk[k]=rhoh*area*s/c;phiD[k]=phiAt(k,dx,dy);}
+ pushParams();}
+function pushParams(){ if(!node)return; const T=1/ac.sampleRate,F=1,z=0.004;
+ const a1=[],a2=[],b=[];for(let k=0;k<K;k++){const w=omega[k];
+  if(w*T>2.8){a1.push(0);a2.push(0);b.push(0);continue}
+  const r=Math.exp(-z*w*T),wd=w*Math.sqrt(1-z*z);a1.push(2*r*Math.cos(wd*T));a2.push(r*r);
+  b.push(T*Math.sin(wd*T)/wd/mk[k]*phiD[k]*F);}
+ node.port.postMessage({n:K,a1,a2,b,T});}
+const WK=`class P extends AudioWorkletProcessor{constructor(){super();this.n=0;this.port.onmessage=e=>{const d=e.data;
+ this.n=d.n;this.a1=Float64Array.from(d.a1);this.a2=Float64Array.from(d.a2);this.b=Float64Array.from(d.b);this.iT2=1/(d.T*d.T);
+ if(!this.q1||this.q1.length!==d.n){this.q1=new Float64Array(d.n);this.q2=new Float64Array(d.n);this.xp=0}}}
+ process(I){const x=I[0]&&I[0][0];const n=this.n;if(!x||!n)return true;const a1=this.a1,a2=this.a2,b=this.b,q1=this.q1,q2=this.q2;
+ let xp=this.xp;const acc=new Float32Array(n);const L=x.length;
+ for(let i=0;i<L;i++){const last=i===L-1;for(let k=0;k<n;k++){const q=a1[k]*q1[k]-a2[k]*q2[k]+b[k]*xp;
+   if(last)acc[k]=(q-2*q1[k]+q2[k])*this.iT2;q2[k]=q1[k];q1[k]=q;}xp=x[i];}
+ this.xp=xp;this.port.postMessage(acc,[acc.buffer]);return true}}registerProcessor('plate',P);`;
+async function initAudio(){ if(ac){ac.resume();return}
+ ac=new AudioContext();await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})));
+ node=new AudioWorkletNode(ac,'plate');const z=ac.createGain();z.gain.value=0;node.connect(z);z.connect(ac.destination);
+ node.port.onmessage=e=>{snaps.push(e.data);if(snaps.length>24)snaps.shift()};
+ an=ac.createAnalyser();an.fftSize=8192;abuf=new Float32Array(an.frequencyBinCount);pushParams();}
+function domFreq(){ if(osc)return osc.frequency.value; if(!an)return 0; an.getFloatFrequencyData(abuf);
+ let m=-1e9,bi=1;for(let i=4;i<abuf.length/3;i++)if(abuf[i]>m){m=abuf[i];bi=i}return bi*ac.sampleRate/an.fftSize}
+// peak acceleration field (m/s^2) from recent modal-acceleration snapshots
+let gainF=0.01,lastF=0;const AG=64;let Afield=new Float32Array(AG*AG),maxA=0;
+function computeField(){ Afield.fill(0);maxA=0;if(!snaps.length||!K)return;
+ const amp=new Float32Array(K);for(const s of snaps)for(let k=0;k<s.length;k++)amp[k]=Math.max(amp[k],Math.abs(s[k]));
+ let top=0;for(const a of amp)if(a>top)top=a;if(top<1e-6)return;
+ const act=[];for(let k=0;k<K;k++)if(amp[k]>top*2e-3)act.push(k);act.sort((a,b)=>amp[b]-amp[a]);act.length=Math.min(act.length,30);
+ const st=GR/AG;
+ for(let gy=0;gy<AG;gy++)for(let gx=0;gx<AG;gx++){const off=Math.round(gy*(GR-1)/(AG-1))*GR+Math.round(gx*(GR-1)/(AG-1));let pk=0;
+  for(const s of snaps){let a=0;for(const k of act)a+=s[k]*PHI[k*GR*GR+off];a=Math.abs(a)/127;if(a>pk)pk=a}
+  pk*=gainF;Afield[gy*AG+gx]=pk;if(pk>maxA)maxA=pk;}
+ if($('auto').checked&&maxA>0){gainF*=Math.pow(0.1*2*Math.PI*Math.max(lastF,30)/maxA,.3);gainF=Math.min(Math.max(gainF,1e-6),20);$('force').value=1000*Math.log10(gainF/1e-4)/Math.log10(2e5)}}
+function Aat(x,y){const fx=x*(AG-1),fy=y*(AG-1),ix=Math.min(AG-2,fx|0),iy=Math.min(AG-2,fy|0),tx=fx-ix,ty=fy-iy,o=iy*AG+ix;
+ return (Afield[o]*(1-tx)+Afield[o+1]*tx)*(1-ty)+(Afield[o+AG]*(1-tx)+Afield[o+AG+1]*tx)*ty}
+function gauss(){return Math.sqrt(-2*Math.log(Math.random()+1e-12))*Math.cos(6.2832*Math.random())}
+function stepSand(f){ if(!(f>0))return; const dt=+$('spd').value/60,W2=2*Math.PI*f,bounces=f*dt,span=shape==='square'?Lm:2*Lm;
+ for(let i=0;i<N;i++){const A=Aat(px[i],py[i]);if(A<=G)continue;            // grain stays put unless plate beats gravity
+  const v=A/W2*Math.sqrt(1-(G/A)**2),hop=v*v/G;                              // launch speed -> ballistic hop length (m)
+  let s=hop*Math.sqrt(bounces)/span;if(s>.03)s=.03;
+  let x=px[i]+gauss()*s*.7,y=py[i]+gauss()*s*.7;
+  if(shape==='square'){if(x<0)x=-x;if(x>1)x=2-x;if(y<0)y=-y;if(y>1)y=2-y}
+  else{const dx=x-.5,dy=y-.5,r=Math.hypot(dx,dy);if(r>.499){x=.5+dx/r*.499;y=.5+dy/r*.499}}
+  px[i]=x;py[i]=y;}}
+function draw(){ctx.fillStyle='#15151c';ctx.fillRect(0,0,W,W);
+ ctx.fillStyle='#3a3d48';if(shape==='square')ctx.fillRect(0,0,W,W);else{ctx.beginPath();ctx.arc(W/2,W/2,W/2,0,7);ctx.fill()}
+ ctx.fillStyle='#f3d9a4';for(let i=0;i<N;i++)ctx.fillRect(px[i]*W-.7,py[i]*W-.7,1.5,1.5);}
+function resonances(){const r=[];if(!K)return r;for(let k=0;k<K;k++)if(Math.abs(phiD[k])>.05&&omega[k]/6.2832<5000)r.push(omega[k]/6.2832);return r.sort((a,b)=>a-b)}
+function nearest(f){let b=null,bd=1e9;for(const r of resonances()){const d=Math.abs(Math.log(r/f));if(d<bd){bd=d;b=r}}return b}
+let frame=0;
+function loop(){ if(K){ const live=osc||micSrc||(fileEl&&!fileEl.paused);const f=live?domFreq():0;lastF=f;
+  if(frame++%2===0)computeField(); if(live)stepSand(f); else snaps=[];
+  const nr=f?nearest(f):null;
+  $('info').innerHTML=live?`${f.toFixed(0)} Hz · drive ${(gainF*1000).toFixed(gainF<.01?2:0)} mN · peak ${(maxA/G).toFixed(0)} g / ${(maxA/(2*Math.PI*Math.max(f,1))*1000).toFixed(0)} mm/s ${maxA>G?'(sand moving)':'(too weak — sand still, raise Force or find a resonance)'}<br>nearest plate resonance ${nr?nr.toFixed(0):'-'} Hz · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz`
+   :`Plate ready · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz · ${resonances().length} drivable resonances under 5 kHz<br>Hit ▶ Tone, Mic, or File`;
+  draw(); } requestAnimationFrame(loop)}
+const fr=$('freq');const showF=()=>{$('fv').textContent=logF(+fr.value).toFixed(0)+' Hz';if(osc)osc.frequency.setTargetAtTime(logF(+fr.value),ac.currentTime,.02)};
+fr.oninput=showF;showF();
+function jump(dir){const f=logF(+fr.value),rs=resonances();let t=dir>0?rs.find(r=>r>f*1.005):[...rs].reverse().find(r=>r<f*.995);if(t){fr.value=invF(t);showF()}}
+$('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
+$('tone').onclick=async e=>{await initAudio();if(osc){osc.stop();osc=null;e.target.classList.remove('on');return}
+ osc=ac.createOscillator();osc.frequency.value=logF(+fr.value);og=ac.createGain();og.gain.value=.12;
+ osc.connect(node);osc.connect(og);og.connect(ac.destination);osc.start();e.target.classList.add('on')};
+$('mic').onclick=async e=>{await initAudio();if(micSrc){micSrc.disconnect();micSrc=null;e.target.classList.remove('on');return}
+ const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ micSrc=ac.createMediaStreamSource(s);micSrc.connect(node);micSrc.connect(an);e.target.classList.add('on')};
+$('file').onchange=async e=>{await initAudio();const f=e.target.files[0];if(!f)return;if(fileEl)fileEl.pause();
+ fileEl=new Audio(URL.createObjectURL(f));fileEl.loop=true;const s=ac.createMediaElementSource(fileEl);s.connect(node);s.connect(an);s.connect(ac.destination);fileEl.play()};
+$('reset').onclick=scatter;$('shape').onchange=e=>load(e.target.value);
+for(const id of['mat','size','thick','drv'])$(id).onchange=setup;$('force').oninput=()=>{$('auto').checked=false;gainF=1e-4*Math.pow(2e5,$('force').value/1000)};
+load('square').then(loop);
 </script></body></html>
