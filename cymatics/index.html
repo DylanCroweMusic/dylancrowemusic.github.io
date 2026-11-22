@@ -28,7 +28,7 @@ small{color:#9aa;max-width:640px;text-align:center;margin:6px}
  <label>Thick <input id="thick" type="number" value="1" min="0.3" max="5" step="0.001" style="width:50px">mm</label>
  <label>Drive <select id="drv"><option value="c">Centre bolt</option><option value="o">Off-centre</option></select></label>
  <label><input id="auto" type="checkbox" checked>Auto amp</label><label>Force <input id="force" type="range" min="0" max="1000" value="400"></label>
- <label>Speed <select id="spd"><option>1</option><option selected>3</option><option>10</option></select>×</label>
+ <label>Speed <select id="spd"><option>1</option><option>3</option><option selected>10</option><option>30</option><option>100</option></select>×</label>
  <button id="reset">Scatter sand</button>
 </div>
 <div class="ctl">
@@ -43,12 +43,25 @@ small{color:#9aa;max-width:640px;text-align:center;margin:6px}
  </select></label>
  <label><input id="match" type="checkbox" checked>Match plate to note</label>
 </div>
+<div class="ctl" id="chordbar">
+ <label>Chord <select id="cpre"><option value="">— chord preset —</option>
+ <option value="81,121.5,162">Golden E5 power (81·121.5·162)</option>
+ <option value="108,135,162">Golden A major, pure (108·135·162)</option>
+ <option value="216,270,324">A major A=432 pure (216·270·324)</option>
+ <option value="220,277.18,329.63">A major A=440 standard (220·277·330)</option>
+ <option value="81,108,144,192,243,324">Golden open strings (all 6)</option>
+ <option value="82.41,110,146.83,196,246.94,329.63">Standard open strings A=440</option>
+ <option value="396,528,639">Solfeggio 396·528·639</option></select></label>
+ <button id="addn">+ Add note</button><button data-r="1.25">+ maj 3rd</button><button data-r="1.2">+ min 3rd</button>
+ <button data-r="1.5">+ 5th</button><button data-r="2">+ octave</button><button id="clr">Clear</button>
+ <span id="notes" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+</div>
 <small>Real physics: the plate's vibration modes are solved from Kirchhoff plate theory (free edges, Rayleigh–Ritz, checked against published values). Your sound drives every mode in real time; sand only hops where the plate's acceleration beats gravity, and settles where it doesn't. Nothing is pre-drawn.</small>
 <script>
 const MAT={steel:[200e9,7850,.3],alu:[69e9,2700,.33],brass:[100e9,8500,.34],glass:[70e9,2500,.22]};
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,G=9.81,$=id=>document.getElementById(id);
 let meta,modes={},shape='square',lam,PHI,GR,K=0,omega,mk,phiD,N=14000,px,py;
-let ac,node,an,abuf,osc,og,micSrc,fileEl,snaps=[];
+let ac,node,an,abuf,osc=null,oscs=[],chord=[],og,micSrc,fileEl,snaps=[];
 const logF=v=>30*Math.pow(5000/30,v/1000), invF=f=>1000*Math.log(f/30)/Math.log(5000/30);
 async function load(s){ if(!meta) meta=await (await fetch('modes.json')).json();
  if(!modes[s]){const b=new Int8Array(await (await fetch('modes_'+s+'.bin')).arrayBuffer());modes[s]=b;}
@@ -86,7 +99,7 @@ async function initAudio(){ if(ac){ac.resume();return}
  node=new AudioWorkletNode(ac,'plate');const z=ac.createGain();z.gain.value=0;node.connect(z);z.connect(ac.destination);
  node.port.onmessage=e=>{snaps.push(e.data);if(snaps.length>24)snaps.shift()};
  an=ac.createAnalyser();an.fftSize=8192;abuf=new Float32Array(an.frequencyBinCount);pushParams();}
-function domFreq(){ if(osc)return osc.frequency.value; if(!an)return 0; an.getFloatFrequencyData(abuf);
+function domFreq(){ if(osc){const fs=oscs.map(o=>o.frequency.value);return Math.exp(fs.reduce((a,f)=>a+Math.log(f),0)/fs.length)} if(!an)return 0; an.getFloatFrequencyData(abuf);
  let m=-1e9,bi=1;for(let i=4;i<abuf.length/3;i++)if(abuf[i]>m){m=abuf[i];bi=i}return bi*ac.sampleRate/an.fftSize}
 // peak acceleration field (m/s^2) from recent modal-acceleration snapshots
 let gainF=0.01,lastF=0;const AG=64;let Afield=new Float32Array(AG*AG),maxA=0;
@@ -119,10 +132,10 @@ let frame=0;
 function loop(){ if(K){ const live=osc||micSrc||(fileEl&&!fileEl.paused);const f=live?domFreq():0;lastF=f;
   if(frame++%2===0)computeField(); if(live)stepSand(f); else snaps=[];
   const nr=f?nearest(f):null;
-  $('info').innerHTML=live?`${f.toFixed(0)} Hz · drive ${(gainF*1000).toFixed(gainF<.01?2:0)} mN · peak ${(maxA/G).toFixed(0)} g / ${(maxA/(2*Math.PI*Math.max(f,1))*1000).toFixed(0)} mm/s ${maxA>G?'(sand moving)':'(too weak — sand still, raise Force or find a resonance)'}<br>nearest plate resonance ${nr?nr.toFixed(0):'-'} Hz · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz`
+  $('info').innerHTML=live?`${osc&&chord.length?'Chord '+chord.map(x=>+x.toFixed(1)).join(' + ')+' Hz':f.toFixed(0)+' Hz'} · drive ${(gainF*1000).toFixed(gainF<.01?2:0)} mN · peak ${(maxA/G).toFixed(0)} g / ${(maxA/(2*Math.PI*Math.max(f,1))*1000).toFixed(0)} mm/s ${maxA>G?'(sand moving)':'(too weak — sand still, raise Force or find a resonance)'}<br>nearest plate resonance ${nr?nr.toFixed(0):'-'} Hz · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz`
    :`Plate ready · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz · ${resonances().length} drivable resonances under 5 kHz<br>Hit ▶ Tone, Mic, or File`;
   draw(); } requestAnimationFrame(loop)}
-const fr=$('freq');const showF=()=>{$('fv').textContent=logF(+fr.value).toFixed(0)+' Hz';if(osc)osc.frequency.setTargetAtTime(logF(+fr.value),ac.currentTime,.02)};
+const fr=$('freq');const showF=()=>{$('fv').textContent=logF(+fr.value).toFixed(0)+' Hz';if(osc&&!chord.length)oscs[0].frequency.setTargetAtTime(logF(+fr.value),ac.currentTime,.02)};
 fr.oninput=()=>{exactF=null;$('preset').value='';showF()};showF();
 function jump(dir){exactF=null;$('preset').value='';const f=logF(+fr.value),rs=resonances();let t=dir>0?rs.find(r=>r>f*1.005):[...rs].reverse().find(r=>r<f*.995);if(t){fr.value=invF(t);showF()}}
 
@@ -132,11 +145,25 @@ $('preset').onchange=()=>{const f=+$('preset').value;if(!f)return;exactF=f;fr.va
   let best=null,bh=0,h=+$('thick').value;
   for(const r of resonances()){const nh=h*f/r;if(nh>=0.3&&nh<=5&&(!best||Math.abs(Math.log(nh/h))<Math.abs(Math.log(bh/h)))){best=r;bh=nh}}
   if(best){$('thick').value=bh.toFixed(3);setup();}}
- $('fv').textContent=f+' Hz';if(osc)osc.frequency.setTargetAtTime(f,ac.currentTime,.02);scatter();};
+ $('fv').textContent=f+' Hz';if(osc&&!chord.length)oscs[0].frequency.setTargetAtTime(f,ac.currentTime,.02);scatter();};
 $('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
-$('tone').onclick=async e=>{await initAudio();if(osc){osc.stop();osc=null;e.target.classList.remove('on');return}
- osc=ac.createOscillator();osc.frequency.value=curF();og=ac.createGain();og.gain.value=.12;
- osc.connect(node);osc.connect(og);og.connect(ac.destination);osc.start();e.target.classList.add('on')};
+function stopTone(){for(const o of oscs)o.stop();oscs=[];osc=null;$('tone').classList.remove('on')}
+function startTone(){const fs=chord.length?chord:[curF()];og=ac.createGain();og.gain.value=.12;og.connect(ac.destination);
+ const sg=ac.createGain();sg.gain.value=1/Math.sqrt(fs.length);sg.connect(node);sg.connect(og);   // equal-loudness notes, linear sum
+ oscs=fs.map(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(sg);o.start();return o});osc=oscs[0];$('tone').classList.add('on')}
+$('tone').onclick=async()=>{await initAudio();if(osc){stopTone();return}startTone()};
+function renderChord(){$('notes').innerHTML=chord.map((f,i)=>`<button data-i="${i}" title="remove">${(+f.toFixed(2))} Hz ✕</button>`).join('');
+ $('notes').querySelectorAll('button').forEach(b=>b.onclick=()=>{chord.splice(+b.dataset.i,1);chordChanged()});
+ $('tone').textContent=chord.length?'▶ Play chord':'▶ Tone'}
+function matchTo(f){ if(!$('match').checked)return; let best=null,bh=0,h=+$('thick').value;
+ for(const r of resonances()){const nh=h*f/r;if(nh>=0.3&&nh<=5&&(!best||Math.abs(Math.log(nh/h))<Math.abs(Math.log(bh/h)))){best=r;bh=nh}}
+ if(best){$('thick').value=bh.toFixed(3);setup()}}
+function chordChanged(){renderChord();if(chord.length)matchTo(chord[0]);if(osc){stopTone();startTone()}scatter()}
+$('addn').onclick=()=>{chord.push(curF());chordChanged()};
+document.querySelectorAll('#chordbar button[data-r]').forEach(b=>b.onclick=()=>{const root=chord.length?chord[0]:curF();if(!chord.length)chord.push(root);chord.push(root*+b.dataset.r);chordChanged()});
+$('clr').onclick=()=>{chord=[];chordChanged()};
+$('cpre').onchange=()=>{if(!$('cpre').value)return;chord=$('cpre').value.split(',').map(Number);chordChanged()};
+renderChord();
 $('mic').onclick=async e=>{await initAudio();if(micSrc){micSrc.disconnect();micSrc=null;e.target.classList.remove('on');return}
  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
  micSrc=ac.createMediaStreamSource(s);micSrc.connect(node);micSrc.connect(an);e.target.classList.add('on')};
