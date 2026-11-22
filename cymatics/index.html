@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cymatics Plate — Dylan Crowe Music</title>
+<style>
+body{margin:0;background:#1A1A3E;color:#eee;font-family:system-ui;display:flex;flex-direction:column;align-items:center}
+h1{color:#00B4D8;font-weight:300;margin:12px 0 4px}
+canvas{background:#0b0b1f;border:2px solid #D946EF;border-radius:8px;max-width:95vw}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px;max-width:900px}
+button,select,input{background:#2a2a5e;color:#fff;border:1px solid #00B4D8;border-radius:6px;padding:8px 12px;font-size:14px}
+button.on{background:#D97706}
+#info{color:#D946EF;font-size:18px;margin:4px}
+label{display:flex;align-items:center;gap:6px}
+</style></head><body>
+<h1>Cymatics Plate</h1>
+<div id="info">— Hz · mode (–,–)</div>
+<canvas id="c" width="700" height="700"></canvas>
+<div class="ctl">
+ <label>Plate <select id="shape"><option value="sq">Square (Chladni)</option><option value="circ">Circular (Bessel)</option></select></label>
+ <label>Tone <input id="freq" type="range" min="50" max="2000" value="440" style="width:220px"><span id="fv">440</span>Hz</label>
+ <button id="tone">▶ Tone</button>
+ <button id="mic">🎤 Mic / Guitar</button>
+ <label class="btn">📁 Audio file <input id="file" type="file" accept="audio/*" style="display:none"></label>
+ <button id="reset">Scatter sand</button>
+ <label>Grains <input id="n" type="range" min="2000" max="40000" value="15000"></label>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+let N=15000,px,py;const PI=Math.PI;
+function scatter(){px=new Float32Array(N);py=new Float32Array(N);for(let i=0;i<N;i++){px[i]=Math.random();py[i]=Math.random();}}
+scatter();
+let shape='sq',n=3,m=5,curF=0,targetMode=[3,5];
+// map frequency -> plate mode. Higher freq = higher mode (f ~ n^2+m^2 for plates)
+const sqModes=[];for(let a=1;a<=16;a++)for(let b=a+1;b<=17;b++)sqModes.push([a,b,a*a+b*b]);
+sqModes.sort((x,y)=>x[2]-y[2]);
+function modeFor(f){ // plate tuned so ~80Hz -> lowest mode
+ const k=f/80*sqModes[0][2]; let best=sqModes[0],bd=1e9;
+ for(const s of sqModes){const d=Math.abs(s[2]-k);if(d<bd){bd=d;best=s}} return [best[0],best[1]];}
+// Bessel J0..Jk via series
+function J(o,x){let s=0,t=Math.pow(x/2,o)/fact(o);for(let k=0;k<30;k++){s+=t;t*=-(x*x/4)/((k+1)*(k+1+o));}return s;}
+function fact(k){let r=1;for(let i=2;i<=k;i++)r*=i;return r}
+const besselZ=[];// approximate zeros of J_o: (k+o/2-1/4)π
+function field(x,y){
+ if(shape==='sq'){const X=x*PI,Y=y*PI;return Math.cos(n*X)*Math.cos(m*Y)-Math.cos(m*X)*Math.cos(n*Y);}
+ const dx=x*2-1,dy=y*2-1,r=Math.hypot(dx,dy);if(r>1)return 99;
+ const o=n%6,z=(m%8+1+o/2-0.25)*PI;return J(o,z*r)*Math.cos(o*Math.atan2(dy,dx));}
+let energy=0;
+function step(){
+ const e=Math.min(energy,1)*0.04;
+ for(let i=0;i<N;i++){let x=px[i],y=py[i];const a=Math.abs(field(x,y));
+  if(a>=99){const dx=x-.5,dy=y-.5,r=Math.hypot(dx,dy);px[i]=.5+dx/r*.49;py[i]=.5+dy/r*.49;continue;}
+  // grains bounce harder where plate vibrates (antinodes), rest on nodal lines
+  const j=e*Math.min(a,1.5);x+=(Math.random()-.5)*j;y+=(Math.random()-.5)*j;
+  if(x<0)x=-x;if(x>1)x=2-x;if(y<0)y=-y;if(y>1)y=2-y;px[i]=x;py[i]=y;}
+}
+function draw(){ctx.fillStyle='rgba(11,11,31,0.55)';ctx.fillRect(0,0,W,H);
+ if(shape==='circ'){ctx.strokeStyle='#D946EF55';ctx.beginPath();ctx.arc(W/2,H/2,W/2-2,0,7);ctx.stroke();}
+ ctx.fillStyle='#f3d9a4';for(let i=0;i<N;i++)ctx.fillRect(px[i]*W,py[i]*H,1.4,1.4);}
+// audio
+let ac,an,buf,osc,gain,micSrc,fileEl;
+function initAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.6;buf=new Float32Array(an.frequencyBinCount);}
+function detect(){if(!an)return;an.getFloatFrequencyData(buf);let mx=-1e9,bi=0;const lo=Math.floor(40/(ac.sampleRate/an.fftSize));
+ for(let i=lo;i<buf.length/2;i++)if(buf[i]>mx){mx=buf[i];bi=i}
+ energy=Math.max(0,(mx+90)/50);if(energy>.15){curF=bi*ac.sampleRate/an.fftSize;setMode(curF)}}
+function setMode(f){if(shape==='sq'){[n,m]=modeFor(f)}else{const k=Math.max(0,Math.round(Math.log2(f/60)*4));n=k%6;m=Math.floor(k/3)%8;}
+ document.getElementById('info').textContent=Math.round(f)+' Hz · mode ('+n+','+m+')';}
+const fr=document.getElementById('freq');
+fr.oninput=()=>{document.getElementById('fv').textContent=fr.value;if(osc)osc.frequency.value=+fr.value;};
+document.getElementById('tone').onclick=e=>{initAudio();ac.resume();
+ if(osc){osc.stop();osc=null;e.target.classList.remove('on');return}
+ osc=ac.createOscillator();gain=ac.createGain();gain.gain.value=.15;osc.frequency.value=+fr.value;
+ osc.connect(gain);gain.connect(an);gain.connect(ac.destination);osc.start();e.target.classList.add('on');};
+document.getElementById('mic').onclick=async e=>{initAudio();ac.resume();
+ if(micSrc){micSrc.disconnect();micSrc=null;e.target.classList.remove('on');return}
+ const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+ micSrc=ac.createMediaStreamSource(s);micSrc.connect(an);e.target.classList.add('on');};
+document.getElementById('file').onchange=e=>{initAudio();ac.resume();const f=e.target.files[0];if(!f)return;
+ if(fileEl)fileEl.pause();fileEl=new Audio(URL.createObjectURL(f));fileEl.loop=true;
+ const src=ac.createMediaElementSource(fileEl);src.connect(an);src.connect(ac.destination);fileEl.play();};
+document.getElementById('reset').onclick=scatter;
+document.getElementById('shape').onchange=e=>{shape=e.target.value;scatter()};
+document.getElementById('n').onchange=e=>{N=+e.target.value;scatter()};
+// demo mode: no audio yet -> slider drives plate silently
+function loop(){if(osc||micSrc||(fileEl&&!fileEl.paused))detect();else{energy=1;setMode(+fr.value)}
+ for(let k=0;k<5;k++)step();draw();requestAnimationFrame(loop)}
+loop();
+</script></body></html>
