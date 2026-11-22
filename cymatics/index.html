@@ -25,11 +25,23 @@ small{color:#9aa;max-width:640px;text-align:center;margin:6px}
  <label>Plate <select id="shape"><option value="square">Square</option><option value="disk">Circle</option></select></label>
  <label>Metal <select id="mat"><option value="steel">Steel</option><option value="alu">Aluminium</option><option value="brass">Brass</option><option value="glass">Glass</option></select></label>
  <label>Size <input id="size" type="number" value="24" min="10" max="60" style="width:50px">cm</label>
- <label>Thick <input id="thick" type="number" value="1" min="0.3" max="5" step="0.1" style="width:50px">mm</label>
+ <label>Thick <input id="thick" type="number" value="1" min="0.3" max="5" step="0.001" style="width:50px">mm</label>
  <label>Drive <select id="drv"><option value="c">Centre bolt</option><option value="o">Off-centre</option></select></label>
  <label><input id="auto" type="checkbox" checked>Auto amp</label><label>Force <input id="force" type="range" min="0" max="1000" value="400"></label>
  <label>Speed <select id="spd"><option>1</option><option selected>3</option><option>10</option></select>×</label>
  <button id="reset">Scatter sand</button>
+</div>
+<div class="ctl">
+ <label>Preset <select id="preset"><option value="">— pick a frequency —</option>
+ <optgroup label="Golden guitar tuning (A=432, pure fifths, 27 Hz Schumann base)">
+ <option value="81">E2 · 81 Hz</option><option value="108">A2 · 108 Hz</option><option value="144">D3 · 144 Hz</option>
+ <option value="192">G3 · 192 Hz</option><option value="243">B3 · 243 Hz</option><option value="324">E4 · 324 Hz</option></optgroup>
+ <optgroup label="Reference A"><option value="432">A4 · 432 Hz</option><option value="440">A4 · 440 Hz (standard)</option></optgroup>
+ <optgroup label="Solfeggio"><option value="174">174 Hz</option><option value="285">285 Hz</option><option value="396">396 Hz · UT</option><option value="417">417 Hz · RE</option>
+ <option value="528">528 Hz · MI</option><option value="639">639 Hz · FA</option><option value="741">741 Hz · SOL</option><option value="852">852 Hz · LA</option><option value="963">963 Hz · SI</option></optgroup>
+ <optgroup label="Schumann base 27 Hz harmonics"><option value="54">54 Hz (×2)</option><option value="216">216 Hz (×8)</option><option value="486">486 Hz (×18)</option><option value="648">648 Hz (×24)</option></optgroup>
+ </select></label>
+ <label><input id="match" type="checkbox" checked>Match plate to note</label>
 </div>
 <small>Real physics: the plate's vibration modes are solved from Kirchhoff plate theory (free edges, Rayleigh–Ritz, checked against published values). Your sound drives every mode in real time; sand only hops where the plate's acceleration beats gravity, and settles where it doesn't. Nothing is pre-drawn.</small>
 <script>
@@ -111,11 +123,19 @@ function loop(){ if(K){ const live=osc||micSrc||(fileEl&&!fileEl.paused);const f
    :`Plate ready · fundamental ${(omega[0]/6.2832).toFixed(0)} Hz · ${resonances().length} drivable resonances under 5 kHz<br>Hit ▶ Tone, Mic, or File`;
   draw(); } requestAnimationFrame(loop)}
 const fr=$('freq');const showF=()=>{$('fv').textContent=logF(+fr.value).toFixed(0)+' Hz';if(osc)osc.frequency.setTargetAtTime(logF(+fr.value),ac.currentTime,.02)};
-fr.oninput=showF;showF();
-function jump(dir){const f=logF(+fr.value),rs=resonances();let t=dir>0?rs.find(r=>r>f*1.005):[...rs].reverse().find(r=>r<f*.995);if(t){fr.value=invF(t);showF()}}
+fr.oninput=()=>{exactF=null;$('preset').value='';showF()};showF();
+function jump(dir){exactF=null;$('preset').value='';const f=logF(+fr.value),rs=resonances();let t=dir>0?rs.find(r=>r>f*1.005):[...rs].reverse().find(r=>r<f*.995);if(t){fr.value=invF(t);showF()}}
+
+let exactF=null;const curF=()=>exactF||logF(+fr.value);
+$('preset').onchange=()=>{const f=+$('preset').value;if(!f)return;exactF=f;fr.value=invF(f);
+ if($('match').checked){ // pick thickness so a real plate resonance lands on this note (like choosing the right plate)
+  let best=null,bh=0,h=+$('thick').value;
+  for(const r of resonances()){const nh=h*f/r;if(nh>=0.3&&nh<=5&&(!best||Math.abs(Math.log(nh/h))<Math.abs(Math.log(bh/h)))){best=r;bh=nh}}
+  if(best){$('thick').value=bh.toFixed(3);setup();}}
+ $('fv').textContent=f+' Hz';if(osc)osc.frequency.setTargetAtTime(f,ac.currentTime,.02);scatter();};
 $('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
 $('tone').onclick=async e=>{await initAudio();if(osc){osc.stop();osc=null;e.target.classList.remove('on');return}
- osc=ac.createOscillator();osc.frequency.value=logF(+fr.value);og=ac.createGain();og.gain.value=.12;
+ osc=ac.createOscillator();osc.frequency.value=curF();og=ac.createGain();og.gain.value=.12;
  osc.connect(node);osc.connect(og);og.connect(ac.destination);osc.start();e.target.classList.add('on')};
 $('mic').onclick=async e=>{await initAudio();if(micSrc){micSrc.disconnect();micSrc=null;e.target.classList.remove('on');return}
  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
