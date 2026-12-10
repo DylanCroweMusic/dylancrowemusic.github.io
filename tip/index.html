@@ -35,9 +35,10 @@ main{width:100%;max-width:440px}
 h1{font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:4px 0 6px}
 .id{font-size:1.02rem;color:#E2E3F5;max-width:340px;margin:0 auto}
 .why{font-size:1.04rem;font-weight:700;color:#FFD27A;margin:10px auto 14px;max-width:350px;line-height:1.4;text-wrap:balance}
+@media (min-width:700px){.why{max-width:400px}}
 .mini{margin:0 0 14px}
 .mini .row{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;font-size:.9rem;font-weight:700;color:#fff;margin-bottom:6px}
-.mini .row span{color:#C9CBE8;font-weight:600}
+.mini .row>span{color:#FFD27A;font-weight:600}
 .bar{height:12px;border-radius:999px;background:#2C2C5E;border:1px solid #8A8CC8;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00B4D8,#4FD8F0)}
 .sec{margin-top:30px}
@@ -127,16 +128,16 @@ footer{text-align:center;text-wrap:balance;margin-top:24px;font-size:.88rem;colo
 <img class="logo" src="raven.jpg" width="84" height="84" alt="Dylan Crowe Music raven logo">
 <p class="kicker">Dylan Crowe Music</p>
 <h1>Dylan &amp; Maverick</h1>
-<p class="id">Busking our way around <span style="white-space:nowrap">Australia 🎸🐶</span></p>
+<p class="id">Busking our way around Australia, me and my dog Maverick 🎸🐶</p>
 <p class="why">Your tips are literally buying our bus&nbsp;🚌 — our home on the road and future studio on wheels.</p>
 </header>
 
 <div class="mini" aria-label="Bus progress">
-<div class="row"><b>Bus <b data-pct-text>82%</b> paid off</b><span>Due Christmas Eve 🎄</span></div>
+<div class="row"><b>Bus <span data-pct-text>82%</span> paid off</b><span>Due Christmas Eve 🎄</span></div>
 <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Bus paid off"><i data-pct-bar></i></div>
 </div>
 
-<a class="btn primary" id="square" href="https://checkout.square.site/merchant/GAXBQ5X8N4YDC/checkout/NI3A3PWREGXZNS6V7KOWDBPV" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">💳</span><span class="lbl">Tip by card <span style="white-space:nowrap">/ Apple Pay</span><small>Google Pay too · any amount</small></span></a>
+<a class="btn primary" id="square" href="https://checkout.square.site/merchant/GAXBQ5X8N4YDC/checkout/NI3A3PWREGXZNS6V7KOWDBPV" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">💳</span><span class="lbl">Tip by card<small>Apple Pay · Google Pay · any amount</small></span></a>
 
 <div class="or">or PayID</div>
 <div class="payid">
@@ -150,13 +151,13 @@ footer{text-align:center;text-wrap:balance;margin-top:24px;font-size:.88rem;colo
 
 <section class="sec" aria-labelledby="h-tip">
 <h2 id="h-tip">What your tip does</h2>
-<p class="sub">Where every tip goes, stage by stage:</p>
+<p class="sub">Three stages, starting now:</p>
 <div class="stage now"><div class="n">1</div><div class="b"><span class="pill go">Stage 1 · Now</span><h3>Pay off the bus</h3>
 <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Bus paid off"><i data-pct-bar></i></div>
 <div class="due"><span><b data-pct-text>82%</b> paid off</span><span>Due Christmas Eve 🎄</span></div></div></div>
-<div class="stage"><div class="n">2</div><div class="b"><span class="pill next">Stage 2 · January</span><h3>Then: rego, plates &amp; mods</h3><p>Next up once the bus is ours: getting it registered and road-legal.</p></div></div>
+<div class="stage"><div class="n">2</div><div class="b"><span class="pill next">Stage 2 · January</span><h3>Rego, plates &amp; mods</h3><p>Next up once the bus is ours: getting it registered and road-legal.</p></div></div>
 <div class="stage small"><div class="n">3</div><div class="b"><span class="pill later">Stage 3 · Future</span><h3>Build the studio on wheels</h3><p>Our recording studio and forever home.</p></div></div>
-<p class="push">Christmas Eve is the deadline, so every tip right now counts. The big ones get us over the line 💛</p>
+<p class="push">Every tip, big or small, gets us closer to the keys before Christmas Eve 💛</p>
 </section>
 
 <section class="sec" aria-labelledby="h-follow">
