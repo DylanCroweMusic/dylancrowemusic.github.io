@@ -2,16 +2,19 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
+<!-- ===== BUS_PCT: % of the bus paid off. Edit ONLY this number; the hero bar, the stage-1 bar and the caption all update from it. ===== -->
+<script>window.BUS_PCT = 82;</script>
+<!-- ===== /BUS_PCT ===== -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tip Dylan Crowe Music 🚐 Tips go toward our tour bus</title>
-<meta name="description" content="Tip Dylan Crowe Music, a touring busker in Australia with his dog Maverick. Pay by card, Apple Pay, Google Pay or PayID. Tips go toward our tour bus">
+<title>Tip Dylan &amp; Maverick 🚌 Your tips are buying our bus</title>
+<meta name="description" content="Dylan &amp; Maverick, busking our way around Australia. Your tips are paying off our bus: our home on the road and future studio on wheels. Tip by card, Apple Pay, Google Pay or PayID.">
 <meta name="theme-color" content="#1A1A3E">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="raven.jpg"><link rel="apple-touch-icon" href="raven.jpg">
 <link rel="canonical" href="https://dylancrowemusic.github.io/tip/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dylan Crowe Music">
-<meta property="og:title" content="Tip Dylan Crowe Music 🚐 Tips go toward our tour bus">
+<meta property="og:title" content="Tip Dylan &amp; Maverick 🚌 Your tips are buying our bus">
 <meta property="og:description" content="Enjoyed the music? Tip by card, Apple Pay, Google Pay or PayID. Thanks from Dylan &amp; Maverick 🐶">
 <meta property="og:url" content="https://dylancrowemusic.github.io/tip/">
 <meta property="og:image" content="https://dylancrowemusic.github.io/tip/raven.jpg">
@@ -27,11 +30,41 @@ background:radial-gradient(130% 700px at 50% 0%,#2A2A5C 0%,#1A1A3E 70%) no-repea
 display:flex;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
 main{width:100%;max-width:440px}
 .hero{text-align:center}
-.logo{width:112px;height:112px;border-radius:50%;display:block;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.kicker{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8FE6F7}
-h1{font-size:1.9rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:4px 0 8px}
-.id{font-size:1rem;color:#D3D5EE;max-width:330px;margin:0 auto}
-.tag{font-size:1.02rem;font-weight:700;color:#FFD27A;margin:10px 0 20px}
+.logo{width:84px;height:84px;border-radius:50%;display:block;margin:2px auto 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.kicker{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8FE6F7}
+h1{font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:4px 0 6px}
+.id{font-size:1.02rem;color:#E2E3F5;max-width:340px;margin:0 auto}
+.why{font-size:1.04rem;font-weight:700;color:#FFD27A;margin:10px auto 14px;max-width:350px;line-height:1.4;text-wrap:balance}
+.mini{margin:0 0 14px}
+.mini .row{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;font-size:.9rem;font-weight:700;color:#fff;margin-bottom:6px}
+.mini .row span{color:#C9CBE8;font-weight:600}
+.bar{height:12px;border-radius:999px;background:#2C2C5E;border:1px solid #8A8CC8;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00B4D8,#4FD8F0)}
+.sec{margin-top:30px}
+.sec>h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
+.sec>.sub{color:#C9CBE8;font-size:.95rem;margin-bottom:12px;text-wrap:pretty}
+.stage{display:flex;gap:12px;padding:14px 16px;border:1px solid #5A5C9A;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:10px}
+.stage .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;border:2px solid #A5A8E0;color:#C9CBE8}
+.stage.now{border-color:#00B4D8;background:rgba(0,180,216,.08)}
+.stage.now .n{background:#00B4D8;border-color:#00B4D8;color:#08081C}
+.stage .b{flex:1;min-width:0}
+.stage h3{font-size:1.05rem;font-weight:800;line-height:1.3;text-wrap:balance}
+.stage p{color:#D6D7EE;font-size:.95rem;margin-top:2px}
+.stage .bar{margin:8px 0 6px}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.pill.go{background:#00B4D8;color:#08081C}
+.pill.next{border:1px solid #A5A8E0;color:#E2E3F5}
+.pill.later{border:1px solid #5A5C9A;color:#C9CBE8}
+.stage .due{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem;font-weight:700;color:#FFD27A}
+.stage .due span:first-child{color:#fff}
+.stage.small{padding:10px 16px}
+.stage.small h3{font-size:.98rem}
+.push{margin-top:4px;text-align:center;text-wrap:balance;color:#FFD27A;font-weight:700;font-size:1rem}
+.jr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jr a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;min-height:96px;padding:12px 6px;border:1px solid #5A5C9A;border-radius:14px;color:#fff;text-decoration:none;font-weight:800;font-size:.95rem;line-height:1.2;background:rgba(255,255,255,.04)}
+.jr a .e{font-size:1.5rem}
+.jr a span{color:#C9CBE8;font-weight:600;font-size:.8rem}
+.jr a:hover{border-color:#00B4D8}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;padding:14px 18px;border-radius:16px;font-size:1.2rem;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,background .2s ease}
 .primary{background:#00B4D8;color:#08081C;box-shadow:0 5px 0 #007A94,0 12px 28px rgba(0,180,216,.28)}
 .primary:hover{background:#14C3E6}
@@ -44,7 +77,7 @@ h1{font-size:1.9rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;marg
 .ty b{color:#fff}
 .ty a{color:#fff;font-weight:800}
 .less{margin-top:4px}
-.or{display:flex;align-items:center;gap:12px;color:#A9ABD0;font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:22px 0 10px}
+.or{display:flex;align-items:center;gap:12px;color:#A9ABD0;font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 10px}
 .or:before,.or:after{content:"";flex:1;height:1px;background:#3A3A6E}
 .payid{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid #5A5C9A;border-radius:16px;padding:10px 10px 10px 16px}
 .pl{flex:1;min-width:0}
@@ -64,7 +97,7 @@ h1{font-size:1.9rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;marg
 #learn[hidden]{display:none}
 #learn.open{animation:fade .35s ease-out}
 .s{background:rgba(255,255,255,.05);border:1px solid #33336A;border-radius:18px;overflow:hidden;margin-bottom:14px}
-.cap{margin:0;padding:8px 16px 0;font-size:.85rem;color:#C9CBF0;font-weight:600}
+.cap{margin:0;padding:10px 18px 0;font-size:.85rem;color:#C9CBF0;font-weight:600}
 .s .t p+p{margin-top:10px}
 .s img{display:block;width:100%;height:auto;background:#22224A}
 .s .t{padding:16px 18px 18px}
@@ -78,26 +111,32 @@ h1{font-size:1.9rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;marg
 .book{display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:56px;padding:14px;border-radius:14px;background:#B026C4;color:#fff;font-weight:800;text-decoration:none;font-size:1.05rem}
 .book:hover{background:#C026D3}
 .mail{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;margin-top:6px;font-size:.95rem;color:#C9CBE8}
-footer{text-align:center;margin-top:24px;font-size:.88rem;color:#A9ABD0}
+footer{text-align:center;text-wrap:balance;margin-top:24px;font-size:.88rem;color:#A9ABD0}
 :focus-visible{outline:3px solid #FFD27A;outline-offset:3px}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (max-width:340px){.num{font-size:1.15rem}.copy{min-width:92px}}
-@media (min-width:700px){body{padding-top:48px}.logo{width:128px;height:128px}h1{font-size:2.2rem}}
+@media (max-width:340px){.jr{grid-template-columns:1fr}.jr a{min-height:64px}}
+@media (min-width:700px){body{padding-top:48px}.logo{width:112px;height:112px}h1{font-size:2.2rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main>
 <header class="hero">
-<img class="logo" src="raven.jpg" width="112" height="112" alt="Dylan Crowe Music raven logo">
-<p class="kicker">Busking tips</p>
-<h1>Dylan Crowe Music</h1>
-<p class="id">Dylan Crowe · guitarist &amp; singer busking around Australia with Maverick</p>
-<p class="tag">Help us get our bus on the road 🚌</p>
+<img class="logo" src="raven.jpg" width="84" height="84" alt="Dylan Crowe Music raven logo">
+<p class="kicker">Dylan Crowe Music</p>
+<h1>Dylan &amp; Maverick</h1>
+<p class="id">Busking our way around <span style="white-space:nowrap">Australia 🎸🐶</span></p>
+<p class="why">Your tips are literally buying our bus&nbsp;🚌 — our home on the road and future studio on wheels.</p>
 </header>
 
-<a class="btn primary" id="square" href="https://checkout.square.site/merchant/GAXBQ5X8N4YDC/checkout/NI3A3PWREGXZNS6V7KOWDBPV" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">💳</span><span class="lbl">Tip by card / Apple Pay<small>Google Pay too · any amount</small></span></a>
+<div class="mini" aria-label="Bus progress">
+<div class="row"><b>Bus <b data-pct-text>82%</b> paid off</b><span>Due Christmas Eve 🎄</span></div>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Bus paid off"><i data-pct-bar></i></div>
+</div>
+
+<a class="btn primary" id="square" href="https://checkout.square.site/merchant/GAXBQ5X8N4YDC/checkout/NI3A3PWREGXZNS6V7KOWDBPV" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">💳</span><span class="lbl">Tip by card <span style="white-space:nowrap">/ Apple Pay</span><small>Google Pay too · any amount</small></span></a>
 
 <div class="or">or PayID</div>
 <div class="payid">
@@ -109,14 +148,35 @@ footer{text-align:center;margin-top:24px;font-size:.88rem;color:#A9ABD0}
 
 <p class="paw">Thank you for stopping to listen 💛<br><b>Maverick says thanks 🐶</b></p>
 
+<section class="sec" aria-labelledby="h-tip">
+<h2 id="h-tip">What your tip does</h2>
+<p class="sub">Where every tip goes, stage by stage:</p>
+<div class="stage now"><div class="n">1</div><div class="b"><span class="pill go">Stage 1 · Now</span><h3>Pay off the bus</h3>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Bus paid off"><i data-pct-bar></i></div>
+<div class="due"><span><b data-pct-text>82%</b> paid off</span><span>Due Christmas Eve 🎄</span></div></div></div>
+<div class="stage"><div class="n">2</div><div class="b"><span class="pill next">Stage 2 · January</span><h3>Then: rego, plates &amp; mods</h3><p>Next up once the bus is ours: getting it registered and road-legal.</p></div></div>
+<div class="stage small"><div class="n">3</div><div class="b"><span class="pill later">Stage 3 · Future</span><h3>Build the studio on wheels</h3><p>Our recording studio and forever home.</p></div></div>
+<p class="push">Christmas Eve is the deadline, so every tip right now counts. The big ones get us over the line 💛</p>
+</section>
+
+<section class="sec" aria-labelledby="h-follow">
+<h2 id="h-follow">Follow the journey</h2>
+<p class="sub">A daily reel from the road, plus our morning coffee ratings.</p>
+<div class="jr">
+<a href="https://instagram.com/dylan_crowe_music" target="_blank" rel="noopener"><span class="e" aria-hidden="true">🎬</span>Daily reels<span>Instagram</span></a>
+<a href="https://dylancrowemusic.github.io/coffee/"><span class="e" aria-hidden="true">☕</span>Coffee Run<span>Rated out of 10</span></a>
+<a href="https://youtube.com/@dylancrowemusic" target="_blank" rel="noopener"><span class="e" aria-hidden="true">▶️</span>YouTube<span>Watch</span></a>
+</div>
+</section>
+
 <button class="more" id="morebtn" type="button" aria-expanded="false" aria-controls="learn">Learn more about us <i aria-hidden="true">↓</i></button>
 <div id="learn" hidden>
 <section class="s"><img src="dylan-live.jpg" width="800" height="800" loading="lazy" alt="Dylan playing acoustic guitar live on stage"><div class="t"><h2>Dylan</h2><p>I'm Dylan, a touring busker from the Sunshine Coast, Queensland, doing loops of Australia with my best mate Maverick.</p></div></section>
 <section class="s" style="--c:#D97706"><img src="maverick.jpg" width="591" height="591" loading="lazy" alt="Maverick as a puppy sitting in Dylan's open guitar case"><div class="t"><h2>Maverick</h2><p>Maverick's always by my side. We do everything together, coffee every morning included. He's lived in the van with me since he was eight weeks old, so the road is home for him too.</p></div></section>
-<section class="s" style="--c:#22A05A"><img src="bus.jpg" width="591" height="548" loading="lazy" alt="Our white Toyota Coaster bus, before the build"><p class="cap">Our bus · deposit paid ✓</p><div class="t"><h2>The bus</h2><p>We've done 40,000 km this year living out of a small van. It's freedom, but it's tight. We've got all the recording gear and no room to actually use it, so right now we can play every day but we can't record.</p><p>That's why we're upgrading to a Toyota Coaster. I promised Maverick a bus by the time he turned 18 months, and we paid the deposit the day he turned 17 months. Next we pay it off, then build it out: a recording studio on wheels and our forever home.</p><p>We're in the final stretch, aiming to have it paid off by Christmas, and there's still a long road after that. Every tip gets us closer to recording the music you're hearing right now. 💛</p></div></section>
+<section class="s" style="--c:#22A05A"><img src="bus.jpg" width="591" height="548" loading="lazy" alt="Our white Toyota Coaster bus, before the build"><p class="cap">Our bus · <span data-pct-text>82%</span> paid off · due Christmas Eve</p><div class="t"><h2>The bus</h2><p>We've done 40,000 km this year living out of a small van. It's freedom, but it's tight. We've got all the recording gear and no room to actually use it, so right now we can play every day but we can't record.</p><p>That's why we're upgrading to a Toyota Coaster. I promised Maverick a bus by the time he turned 18 months, and we paid the deposit the day he turned 17 months.</p><p>Now we're in the final stretch: it has to be paid off by Christmas Eve. Then it's rego, plates and mods in January, and after that we build it out as a recording studio on wheels and our forever home. Every tip gets us closer to recording the music you're hearing right now. 💛</p></div></section>
 <section class="s" style="--c:#D946EF"><div class="t"><h2>Follow &amp; book</h2>
 <div class="links">
-<a href="https://instagram.com/dylan_crowe_music" target="_blank" rel="noopener">Instagram · music <span>@dylan_crowe_music</span></a>
+<a href="https://instagram.com/dylan_crowe_music" target="_blank" rel="noopener">Instagram · music + daily reels <span>@dylan_crowe_music</span></a>
 <a href="https://instagram.com/dylan_and_maverick" target="_blank" rel="noopener">Instagram · Dylan &amp; Mav <span>@dylan_and_maverick</span></a>
 <a href="https://youtube.com/@dylancrowemusic" target="_blank" rel="noopener">YouTube <span>@dylancrowemusic</span></a>
 </div>
@@ -128,6 +188,11 @@ footer{text-align:center;margin-top:24px;font-size:.88rem;color:#A9ABD0}
 <footer>Dylan Crowe Music · Thanks for supporting live music</footer>
 </main>
 <script>
+(function(){
+var P=Math.max(0,Math.min(100,Math.round(+window.BUS_PCT||0)));
+document.querySelectorAll('[data-pct-text]').forEach(function(e){e.textContent=P+'%'});
+document.querySelectorAll('[data-pct-bar]').forEach(function(e){e.style.width=P+'%';e.parentNode.setAttribute('aria-valuenow',P)});
+})();
 (function(){
 var ID='0411926271',b=document.getElementById('copy'),t;
 function done(ok){b.textContent=ok?'Copied ✓':'Select & copy';b.classList.toggle('ok',ok);clearTimeout(t);t=setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},2500)}
